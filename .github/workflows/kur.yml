@@ -1,0 +1,45 @@
+name: Kurları oku ve sayfayı yayınla
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '*/10 5-17 * * 1-6'   # Türkiye saatiyle 08:00-20:59, Pazartesi-Cumartesi, 10 dakikada bir (Harem)
+    - cron: '5 21 * * *'          # Türkiye saatiyle 00:05: yeni günün MERKEZ kuru
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: kur
+  cancel-in-progress: false
+jobs:
+  kur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment:
+      name: github-pages
+      url: ${{ steps.yayin.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: node kur.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: yayin
+        uses: actions/deploy-pages@v4
+      # Günde bir kez küçük bir kayıt: GitHub, hareketsiz depolarda zamanlanmış çalışmayı 60 gün sonra durdurur.
+      - name: Günlük kayıt
+        if: github.event.schedule == '5 21 * * *'
+        run: |
+          cp site/kur.json gunluk-kur.json
+          git config user.name "kur-hesapla"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gunluk-kur.json
+          git commit -m "Günlük kur" || exit 0
+          git push
