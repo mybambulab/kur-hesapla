@@ -82,14 +82,20 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
 .fo{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .fp{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:22px;border-top:1px solid var(--line);padding:16px;display:grid;gap:12px;transform:translateY(100%);visibility:hidden;transition:transform .22s ease-out,visibility .22s;max-height:100%;overflow-y:auto}
 .lst.fac .fo{opacity:1;visibility:visible}.lst.fac .fp{transform:none;visibility:visible}
-.fp b{text-align:center;font-size:18px}.fp small{color:var(--mut);font-weight:600;font-size:14px}
-.fy{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;text-align:center}.fy button{width:42px;height:42px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer}.fy button:disabled{opacity:.3}.fy svg{width:20px;height:20px}.fy strong{font-size:17px}
-.fm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fm button,.fd label,.fz button{border:0;border-radius:11px;background:var(--soft);color:var(--ink);font:700 16px system-ui,sans-serif;height:44px;cursor:pointer;padding:0}
+.fy{display:grid;grid-template-columns:42px 1fr 42px;align-items:center}.fy button{width:42px;height:42px;border:0;border-radius:50%;background:var(--soft);color:var(--ink);padding:0;display:grid;place-items:center;cursor:pointer}.fy button:disabled{opacity:.3}.fy svg{width:20px;height:20px}
+.fy #fbs{width:auto;border-radius:11px;background:none;display:flex;justify-content:center;gap:6px;font:700 18px system-ui,sans-serif}.fy #fbs:disabled{opacity:1;cursor:default}
+.fm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.fm button,.fz button{border:0;border-radius:11px;background:var(--soft);color:var(--ink);font:700 16px system-ui,sans-serif;height:44px;cursor:pointer;padding:0}
 .fm button:disabled{opacity:.3}.fm button.on,.fz .gs{background:var(--acc);color:#fff}
-.fd,.fz{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.fd label{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line)}.fd label:focus-within{border-color:var(--acc)}.fd svg{width:17px;height:17px;flex:none}
-.fd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
-.fd input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.fz{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ft{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:20px repeat(6,40px);row-gap:3px;text-align:center;align-items:center}
+.ft i{font-style:normal;color:var(--mut);font-weight:600;font-size:13px}
+.ft button{position:relative;height:40px;width:100%;border:0;padding:0;background:none;display:grid;place-items:center;color:var(--ink);font:700 16px system-ui,sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.ft button span{width:40px;height:40px;max-width:100%;border-radius:50%;display:grid;place-items:center}
+.ft .hs{color:var(--mut)}.ft button:disabled{opacity:.3;cursor:default}.ft .bg span{box-shadow:inset 0 0 0 2px var(--acc)}
+.ft .ar{background:color-mix(in srgb,var(--acc) 24%,transparent);color:var(--ink)}
+.ft .uc1{background:linear-gradient(90deg,transparent 50%,color-mix(in srgb,var(--acc) 24%,transparent) 50%)}.ft .uc2{background:linear-gradient(270deg,transparent 50%,color-mix(in srgb,var(--acc) 24%,transparent) 50%)}
+.ft .se{color:#fff}.ft .se span{background:var(--acc)}
+.fsc{height:44px;border-radius:11px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
 .fz button{height:47px;border-radius:14px;font-size:17px}
 .lb0{padding:40px 16px;text-align:center;color:var(--mut)}
 </style></head><body>
@@ -111,10 +117,9 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
   <div class="lin"><div class="seg" role="group" aria-label="Liste seçimi"><button data-l="M">MERKEZ</button><button data-l="A">11:00</button></div>
   <div class="lbx"><div class="lr bas"><span>Tarih</span><span>USD</span><span>EURO</span><span>Parite</span></div><div class="lk" id="lk"></div></div></div>
   <div class="fo" id="fo"></div>
-  <div class="fp" id="fp" role="dialog" aria-label="Filtre" inert><b>Filtre</b>
-   <div class="fy" id="fy"><button data-y="-1" aria-label="Önceki yıl"><svg viewBox="0 0 24 24"><path d="M15 6L9 12L15 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong id="fyl"></strong><button data-y="1" aria-label="Sonraki yıl"><svg viewBox="0 0 24 24"><path d="M9 6L15 12L9 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-   <small id="fay"></small><div class="fm" id="fm"></div>
-   <small>ya da tarih aralığı</small><div class="fd"><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5H19V19.5H5ZM5 10.5H19M9 4V7.5M15 4V7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="f1y"></span><input type="date" id="f1" aria-label="Başlangıç tarihi"></label><label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5H19V19.5H5ZM5 10.5H19M9 4V7.5M15 4V7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="f2y"></span><input type="date" id="f2" aria-label="Bitiş tarihi"></label></div>
+  <div class="fp" id="fp" role="dialog" aria-label="Filtre" inert>
+   <div class="fy"><button id="fo1" aria-label="Önceki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="fbs"></button><button id="fo2" aria-label="Sonraki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+   <div id="fic"></div><div class="fsc" id="fsc" aria-live="polite"></div>
    <div class="fz"><button id="ft">TEMİZLE</button><button id="fg" class="gs">GÖSTER</button></div>
   </div>
  </div>
@@ -291,20 +296,28 @@ function ciz(){document.querySelectorAll('[data-l]').forEach(b=>b.classList.togg
  ayAc??=new Set(fil?k:k.slice(0,1)); // yalnız son ay açık, eskiler dokununca açılır; filtrede hepsi açık
  $('lk').innerHTML=k.map(m=>`<section><button class="ay" data-ay="${m}" aria-expanded="${ayAc.has(m)}"><span>${AYLAR[m.slice(5)-1]} ${m.slice(0,4)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5L12 15.5L18 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${ay[m].map(([t,q,tat])=>`<div class="lr${t==bg?' bug':''}${tat?' hs':''}"><span>${t.slice(8)}.${t.slice(5,7)}<i>${GUN[new Date(t+'T12:00').getDay()]}</i></span>${(q?[q[0],q[1],q[1]/q[0]]:[0,0,0]).map(n=>`<span>${n?f(n,4):'—'}</span>`).join('')}</div>`).join('')}</section>`).join('')||'<div class="lb0">Kayıt yok</div>'}
 async function liste(){if(!ek&&s!='H')lt=s;ciz();$('lk').scrollTop=0;try{const x=await fetch('gecmis.json',{cache:'no-store'});if(x.ok){G=await x.json();ciz()}}catch(e){}if(!G)$('lk').innerHTML='<div class="lb0">Kur listesi alınamadı</div>'}
-// Filtre penceresi: ay ya da tarih aralığı seçilir, GÖSTER ile uygulanır
-let fs1='',fs2='',fyil=0;
-const aySon=(y,m)=>{const b=bugunI(),t=`${y}-${String(m).padStart(2,'0')}-${new Date(y,m,0).getDate()}`;return t>b?b:t};
-function fciz(){const b=bugunI(),y0=+ILK.slice(0,4),y1=+b.slice(0,4);$('fy').style.display=y1>y0?'':'none';$('fyl').textContent=fyil;$('fay').textContent=y1>y0?'Ay seç':'Ay seç · '+fyil;
- $('fy').children[0].disabled=fyil<=y0;$('fy').children[2].disabled=fyil>=y1;
- $('fm').innerHTML=AYLAR.map((a,i)=>{const p=`${fyil}-${String(i+1).padStart(2,'0')}-01`;return `<button data-m="${i+1}"${p>b||p<ILK?' disabled':''} class="${fs1==p&&fs2==aySon(fyil,i+1)?'on':''}" aria-label="${a}">${a.slice(0,3)}</button>`}).join('');
- for(const [i,v] of [['f1',fs1],['f2',fs2]]){$(i).min=ILK;$(i).max=b;$(i).value=v;$(i+'y').textContent=v?trh(v):i=='f1'?'Başlangıç':'Bitiş'}}
-function fac(a){ls.classList.toggle('fac',a);$('fp').inert=!a;ls.querySelector('.lin').inert=a;if(a){[fs1,fs2]=fil||['',''];fyil=+(fs1||bugunI()).slice(0,4);fciz()}else document.activeElement?.blur?.()}
-function fuy(v){fil=v;ayAc=null;$('fb').classList.toggle('akt',!!v);$('fa').textContent=v?(v[0]==v[1]?trh(v[0]):trh(v[0])+' – '+trh(v[1])):'';fac(false);ciz();$('lk').scrollTop=0}
+// Filtre penceresi: önce ay, sonra takvimden gün. Tek gün = o gün, iki gün = arası, gün seçilmezse ayın tamamı. GÖSTER ile uygulanır.
+let fs1='',fs2='',fyil=0,fay=0,fgor='ay';
+const iki=n=>String(n).padStart(2,'0'),aySon=(y,m)=>{const b=bugunI(),t=`${y}-${iki(m)}-${new Date(y,m,0).getDate()}`;return t>b?b:t},gunAd=t=>GUN[new Date(t+'T12:00').getDay()],ayFil=v=>v&&v[0].endsWith('-01')&&v[0].slice(0,7)==v[1].slice(0,7)&&v[1]==aySon(+v[0].slice(0,4),+v[0].slice(5,7));
+function fciz(){const b=bugunI(),y0=+ILK.slice(0,4),y1=+b.slice(0,4),tk=fgor=='gun';
+ $('fbs').disabled=!tk;$('fbs').innerHTML=tk?`${AYLAR[fay-1]} ${fyil}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5L12 15.5L18 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'Ay seç · '+fyil;
+ const im=tk?fyil*12+fay-1:fyil,i0=tk?y0*12+(+ILK.slice(5,7))-1:y0,i1=tk?y1*12+(+b.slice(5,7))-1:y1;$('fo1').disabled=im<=i0;$('fo2').disabled=im>=i1;
+ $('fo1').style.visibility=$('fo2').style.visibility=!tk&&y0==y1?'hidden':'';
+ if(!tk){$('fic').innerHTML='<div class="fm">'+AYLAR.map((a,i)=>{const q=`${fyil}-${iki(i+1)}-01`;return `<button data-m="${i+1}"${q>b||q<ILK?' disabled':''} class="${fay==i+1?'on':''}" aria-label="${a}">${a.slice(0,3)}</button>`}).join('')+'</div>'}
+ else{let h=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=>`<i>${x}</i>`).join('')+'<i></i>'.repeat((new Date(fyil,fay-1,1).getDay()+6)%7);const n=new Date(fyil,fay,0).getDate();
+  for(let d=1;d<=n;d++){const t=`${fyil}-${iki(fay)}-${iki(d)}`,tat=new Date(t+'T12:00').getDay()%6==0||(G&&G.M[t]===null&&G.A[t]===null),se=t==fs1||t==fs2,c=[tat&&'hs',t==b&&'bg',fs2&&t>fs1&&t<fs2&&'ar',fs2&&t==fs1&&'uc1',fs2&&t==fs2&&'uc2',se&&'se'].filter(Boolean).join(' ');
+   h+=`<button data-g="${t}" class="${c}" aria-pressed="${se}"${t>b?' disabled':''}><span>${d}</span></button>`}
+  $('fic').innerHTML='<div class="ft">'+h+'</div>'}
+ $('fsc').style.display=tk?'':'none';$('fsc').textContent=fs2?trh(fs1)+' – '+trh(fs2):fs1?trh(fs1)+' '+gunAd(fs1):tk?`${AYLAR[fay-1]} ${fyil} · ayın tamamı`:''}
+function fac(a){ls.classList.toggle('fac',a);$('fp').inert=!a;ls.querySelector('.lin').inert=a;if(!a)return;
+ const v=fil||[bugunI(),''];fyil=+v[0].slice(0,4);fay=fil?+v[0].slice(5,7):0;fgor=fil?'gun':'ay';fs1=fs2='';if(fil&&!ayFil(fil)){fs1=fil[0];fs2=fil[1]==fil[0]?'':fil[1]}fciz()}
+function fuy(v){fil=v;ayAc=null;$('fb').classList.toggle('akt',!!v);$('fa').textContent=v?(ayFil(v)&&v[0]!=v[1]?AYLAR[+v[0].slice(5,7)-1]+' '+v[0].slice(0,4):v[0]==v[1]?trh(v[0])+' '+gunAd(v[0]):trh(v[0])+' – '+trh(v[1])):'';fac(false);ciz();$('lk').scrollTop=0}
 $('fb').onclick=()=>fac(!ls.classList.contains('fac'));$('fo').onclick=()=>fac(false);$('ft').onclick=()=>fuy(null);
-$('fg').onclick=()=>{let a=fs1,b=fs2;if(!a&&!b)return fuy(null);a=a||ILK;b=b||bugunI();fuy(a>b?[b,a]:[a,b])};
-$('fy').onclick=e=>{const b=e.target.closest('[data-y]');if(b){fyil+=+b.dataset.y;fciz()}};
-$('fm').onclick=e=>{const b=e.target.closest('[data-m]');if(b){const m=+b.dataset.m;fs1=`${fyil}-${String(m).padStart(2,'0')}-01`;fs2=aySon(fyil,m);fciz()}};
-for(const i of ['f1','f2']){$(i).onchange=()=>{const v=$(i).value;if(i=='f1')fs1=v;else fs2=v;fciz()};$(i).onclick=()=>{try{$(i).showPicker()}catch(e){}}}
+$('fg').onclick=()=>fuy(fs1?[fs1,fs2||fs1]:fay?[`${fyil}-${iki(fay)}-01`,aySon(fyil,fay)]:null);
+const fgit=n=>{if(fgor=='ay'){fyil+=n;fay=0}else{const q=fyil*12+fay-1+n;fyil=Math.floor(q/12);fay=q%12+1}fciz()};$('fo1').onclick=()=>fgit(-1);$('fo2').onclick=()=>fgit(1);
+$('fbs').onclick=()=>{fgor='ay';fciz()};
+$('fic').onclick=e=>{const m=e.target.closest('[data-m]'),g=e.target.closest('[data-g]');if(m){fay=+m.dataset.m;fgor='gun';fs1=fs2='';fciz()}
+ if(g){const t=g.dataset.g;if(!fs1||fs2)fs1=t,fs2='';else if(t==fs1)fs1='';else if(t<fs1)fs2=fs1,fs1=t;else fs2=t;fciz()}};
 ls.addEventListener('click',e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-ay]');if(b){lt=b.dataset.l;ciz();$('lk').scrollTop=0}
  if(a){const m=a.dataset.ay;ayAc.has(m)?ayAc.delete(m):ayAc.add(m);a.setAttribute('aria-expanded',ayAc.has(m))}});
 draw();al('M');
