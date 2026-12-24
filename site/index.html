@@ -38,7 +38,7 @@ h2{font-size:calc(var(--f) * .72);color:var(--mut);margin:0 0 4px;font-weight:60
 .cur.w~.v{flex:1;min-width:0;overflow:hidden;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:calc(var(--r) - 10px);display:flex;align-items:center;justify-content:flex-end}
 .cur.w~.v .vt{flex:none;white-space:nowrap;line-height:1} /* büzülmesin ki gerçek genişliği ölçülebilsin */ /* dar/zoom'lu ekranda sayı küçülüp kutuya sığsın (telefonun büyük yazı ayarı) */ /* Karşılıklar değeri Tutar'daki gibi sabit genişlikte kutuda (sayıya göre değişmez) */
 .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--f)} /* punto fitKar ile sütuna göre */ /* etiket ekran genişliğine göre küçülüp sığsın */
-.dot{width:calc(var(--f) * 1.45);height:calc(var(--f) * 1.45);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:calc(var(--f) * .66);font-weight:700;flex:none}
+.dot{width:calc(var(--f) * 1.45);height:calc(var(--f) * 1.45);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:calc(var(--f) * .92);line-height:1;font-weight:700;flex:none}.dot.uz{font-size:calc(var(--f) * .7)}
 .v{flex:1;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.v.m{color:var(--mut);font-weight:500}
 input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:700 var(--f) system-ui,sans-serif;text-align:right;padding:0 12px;font-variant-numeric:tabular-nums}
 .cp{height:var(--r);border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 var(--f) system-ui,sans-serif;cursor:pointer;flex:none}
@@ -89,7 +89,7 @@ const $=i=>document.getElementById(i);
 const f=(n,d=2)=>(n||0).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const p=v=>{v=String(v||'').replace(/\s/g,'').replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isNaN(n)?0:n};
 const dmy=d=>`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
-const dot=(c,b)=>`<span class="dot" style="background:var(--${c})">${b}</span>`;
+const dot=(c,b)=>`<span class="dot${b.length>1?' uz':''}" style="background:var(--${c})">${b}</span>`;
 const SVGX='<svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>';
 const SVGV='<svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function draw(){
@@ -193,7 +193,7 @@ function resim(){
   x.strokeStyle='#e3e6eb';x.lineWidth=1;rr(P,y,W-2*P,rows.length*RH,14);x.stroke();
   rows.forEach((r,i)=>{const cy=y+i*RH+RH/2;if(i){x.beginPath();x.moveTo(P,y+i*RH);x.lineTo(W-P,y+i*RH);x.stroke()}
    x.fillStyle=r[0];x.beginPath();x.arc(P+26,cy,13,0,7);x.fill();
-   x.fillStyle='#fff';x.font=F(700,r[1].length>1?10:13);x.textAlign='center';x.fillText(r[1],P+26,cy+1);
+   x.fillStyle='#fff';x.font=F(700,r[1].length>1?12:17);x.textAlign='center';x.fillText(r[1],P+26,cy+1);
    x.textAlign='left';x.fillStyle='#15171c';x.font=F(600,17);x.fillText(r[2],P+48,cy+1);
    x.textAlign='right';x.font=F(700,18);x.fillText(String(r[3]),W-P-14,cy+1);x.textAlign='left'});
   y+=rows.length*RH+18};
