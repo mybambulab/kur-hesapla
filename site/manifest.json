@@ -1,2 +1,2 @@
-{"name":"Kur hesapla","short_name":"Kur","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#e9ebee","theme_color":"#15171c","lang":"tr",
+{"name":"Kur hesapla","short_name":"Kur","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#e9ebee","theme_color":"#15171c","lang":"tr",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"},{"src":"icon.svg","sizes":"any","type":"image/svg+xml"}]}
