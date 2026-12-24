@@ -66,7 +66,8 @@ function draw(){
  const k=K[s]||{},ok=!!k.USD,t=$('tarih');
  t.textContent=k.busy?'Kur alınıyor…':k.err?k.err:(k.lbl||dmy(new Date()));t.classList.toggle('err',!!k.err&&!k.busy);
  document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k==s));
- $('kur').innerHTML=[['usd','$','USD',k.USD],['eur','€','EURO',k.EUR],['par','€/$','EURO/USD',ok?k.EUR/k.USD:0]].map(r=>`<div class="row"><div class="cur">${dot(r[0],r[1])}${r[2]}</div><div class="v${ok?'':' m'}">${ok?f(r[3],4):'—'}</div></div>`).join('');
+ const eU=p($('aUSD').value)>0,eE=p($('aEUR').value)>0,fb=eU||eE; // girilen döviz ne ise Kur bilgisi onu gösterir (TL taban); ikisi birden varsa EURO/USD de
+ $('kur').innerHTML=[['usd','$','USD',k.USD],['eur','€','EURO',k.EUR],['par','€/$','EURO/USD',ok?k.EUR/k.USD:0]].filter(r=>!fb||(r[2]==='USD'?eU:r[2]==='EURO'?eE:eU&&eE)).map(r=>`<div class="row"><div class="cur">${dot(r[0],r[1])}${r[2]}</div><div class="v${ok?'':' m'}">${ok?f(r[3],4):'—'}</div></div>`).join('');
  const tt=ok?p($('aTL').value)+p($('aUSD').value)*k.USD+p($('aEUR').value)*k.EUR:0;
  $('kar').innerHTML=[['tl','₺','TL KARŞILIĞI',tt,'₺'],['usd','$','USD KARŞILIĞI',ok?tt/k.USD:0,'$'],['eur','€','EURO KARŞILIĞI',ok?tt/k.EUR:0,'€']].map(x=>`<div class="row"><div class="cur w">${dot(x[0],x[1])}${x[2]}</div><div class="v${tt?'':' m'}">${f(x[3])} ${x[4]}</div></div>`).join('');
 }
@@ -102,7 +103,8 @@ function resim(){
  const k=K[s]||{};if(!k.USD)return '';
  const am={TL:$('aTL').value,USD:$('aUSD').value,EUR:$('aEUR').value},t=p(am.TL)+p(am.USD)*k.USD+p(am.EUR)*k.EUR;
  const W=600,P=22,RH=46,sc=2;
- const kurR=[['#1a9b4b','$','USD',f(k.USD,4)],['#d6332e','€','EURO',f(k.EUR,4)],['#e0a800','€/$','EURO/USD',f(k.EUR/k.USD,4)]];
+ const eU=p(am.USD)>0,eE=p(am.EUR)>0,fb=eU||eE; // kopya resmi de ekranla aynı: girilen döviz ne ise Kur bilgisi onu gösterir; ikisi varsa EURO/USD de
+ const kurR=[['#1a9b4b','$','USD',f(k.USD,4)],['#d6332e','€','EURO',f(k.EUR,4)],['#e0a800','€/$','EURO/USD',f(k.EUR/k.USD,4)]].filter(r=>!fb||(r[2]==='USD'?eU:r[2]==='EURO'?eE:eU&&eE));
  const amR=[['#1f6fe0','₺','TL',am.TL],['#1a9b4b','$','USD',am.USD],['#d6332e','€','EURO',am.EUR]].filter(r=>p(r[3]));
  const karR=[['#1f6fe0','₺','TL KARŞILIĞI',f(t)+' ₺'],['#1a9b4b','$','USD KARŞILIĞI',f(t/k.USD)+' $'],['#d6332e','€','EURO KARŞILIĞI',f(t/k.EUR)+' €']];
  const H=P+64+18+26+kurR.length*RH+18+(amR.length?26+amR.length*RH+18:0)+26+karR.length*RH+P;
