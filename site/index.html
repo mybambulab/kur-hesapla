@@ -148,7 +148,7 @@ function fmtIn(el,typed){
 function resim(){
  const k=K[s]||{};if(!k.USD)return '';
  const am={TL:$('aTL').value,USD:$('aUSD').value,EUR:$('aEUR').value},t=p(am.TL)+p(am.USD)*k.USD+p(am.EUR)*k.EUR;
- const W=600,P=22,RH=46,sc=2;
+ const P=22,RH=46,sc=2;
  // Kur bilgisi = elle girilen değerleri tikli karşılıklara çevirmek için KULLANILAN kurlar.
  // girilen X → tikli karşılık Y:  {TL,USD}=USD kuru · {TL,EURO}=EURO kuru · {USD,EURO}=parite · X==Y kur yok.
  const ent={TL:p(am.TL)>0,USD:p(am.USD)>0,EUR:p(am.EUR)>0}, tick={TL:!!karSel.tl,USD:!!karSel.usd,EUR:!!karSel.eur};
@@ -159,6 +159,11 @@ function resim(){
  const SG={TL:'₺',USD:'$',EUR:'€'}, fin=n=>(n||0).toLocaleString('tr-TR',{maximumFractionDigits:2});
  const amR=[['#1f6fe0','₺','TL','TL'],['#1a9b4b','$','USD','USD'],['#d6332e','€','EURO','EUR']].filter(r=>p(am[r[3]])>0).map(r=>[r[0],r[1],r[2],fin(p(am[r[3]]))+' '+SG[r[3]]]);
  const karR=[['#1f6fe0','₺','TL KARŞILIĞI',f(t)+' ₺','tl'],['#1a9b4b','$','USD KARŞILIĞI',f(t/k.USD)+' $','usd'],['#d6332e','€','EURO KARŞILIĞI',f(t/k.EUR)+' €','eur']].filter(r=>karSel[r[4]]); // yalnız tikli (yeşil) satırlar kopyaya girer
+ // Genişlik içeriğe göre: en geniş satıra (etiket+değer) göre daralır; kısa değerlerde ortada boşluk kalmaz
+ const ms=document.createElement('canvas').getContext('2d'),Fm=(w,z)=>ms.font=`${w} ${z}px system-ui,"Segoe UI",Roboto,Arial,sans-serif`;
+ let need=0;[...kurR,...amR,...karR].forEach(r=>{Fm(600,17);const lw=ms.measureText(r[2]).width;Fm(700,18);const vw=ms.measureText(String(r[3])).width;need=Math.max(need,P+48+lw+44+vw+14+P)});
+ Fm(700,24);need=Math.max(need,P+56+ms.measureText('Kur hesapla · '+AD[s]).width+P);
+ const W=Math.round(Math.min(860,Math.max(430,need)));
  const H=P+64+18+26+kurR.length*RH+18+(amR.length?26+amR.length*RH+18:0)+(karR.length?26+karR.length*RH:0)+P;
  const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);
  const F=(w,z)=>`${w} ${z}px system-ui,"Segoe UI",Roboto,Arial,sans-serif`;
