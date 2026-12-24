@@ -58,6 +58,24 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
 .rs{flex:1;min-height:0;display:grid;place-items:center;padding:14px 16px;color:var(--mut)}
 .rs img{max-width:100%;max-height:100%;border-radius:14px;border:1px solid var(--line);display:block;-webkit-user-drag:none}
 .onz .cp{font:700 20px system-ui,sans-serif;margin:0 16px 14px}
+/* sağa kaydırınca: kur listesi */
+.onz.lst{transform:translateX(-100%)}
+.lin{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 16px 14px;gap:10px}
+.lin .seg{grid-template-columns:1fr 1fr;flex:none}
+.lbx{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;container-type:inline-size}
+.lr{display:grid;grid-template-columns:4.9em 4.3em 4.3em 3.65em;justify-content:space-between;align-items:center;padding:0 12px;min-height:44px;border-top:1px solid var(--line);font-size:clamp(12px,4.7cqw,19px);font-weight:700;font-variant-numeric:tabular-nums}
+.lr>*{text-align:right;white-space:nowrap}.lr>:first-child{text-align:left;font-weight:600}
+.lr i{font-style:normal;font-size:.76em;font-weight:500;color:var(--mut);margin-left:4px}
+.lr.bas{border-top:0;border-bottom:1px solid var(--line);color:var(--mut);min-height:38px;flex:none}
+.lr.bas span{font-size:.84em;font-weight:600}
+.lr.hs{background:light-dark(#f7f8fa,#171a20);color:var(--mut)}
+.lr.bug{color:var(--ink);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.lk{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.lk::-webkit-scrollbar{display:none}
+.ay{position:sticky;top:0;z-index:1;width:100%;display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 12px;border:0;border-top:1px solid var(--line);background:var(--soft);color:var(--ink);font:700 15px system-ui,sans-serif;cursor:pointer}
+.lk>:first-child .ay{border-top:0}.ay+.lr{border-top:0}
+.ay svg{width:18px;height:18px;transition:transform .15s}.ay[aria-expanded=true] svg{transform:rotate(180deg)}
+.ay[aria-expanded=false]~*{display:none}
+.lb0{padding:40px 16px;text-align:center;color:var(--mut)}
 </style></head><body>
 <div class="win">
  <div class="top"><div class="ic">$</div><h1>Kur hesapla<small id="tarih"></small></h1></div>
@@ -71,6 +89,11 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
   </div></div>
   <div><h2>Değerler</h2><div class="box" id="kar"></div></div>
   <button class="cp" id="cp">KOPYALA</button>
+ </div>
+ <div class="onz lst" id="ls" inert aria-label="Kur listesi">
+  <div class="top"><h1>Kur listesi</h1></div>
+  <div class="lin"><div class="seg" role="group" aria-label="Liste seçimi"><button data-l="M">MERKEZ</button><button data-l="A">11:00</button></div>
+  <div class="lbx"><div class="lr bas"><span>Tarih</span><span>USD</span><span>EURO</span><span>Parite</span></div><div class="lk" id="lk"></div></div></div>
  </div>
  <div class="onz" id="on" inert aria-label="Gönderilecek resim">
   <div class="top"><h1>Gönderilecek resim</h1></div>
@@ -214,22 +237,38 @@ let dosya=null;$('cp2').onclick=async()=>{const y=t=>{$('cp2').textContent=t;set
  if(navigator.canShare?.({files:[dosya]})){try{await navigator.share({files:[dosya]})}catch(e){if(e?.name!='AbortError')y('Gönderilemedi')}return}
  const a=document.createElement('a'),u=URL.createObjectURL(dosya);a.href=u;a.download=dosya.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);y('İNDİRİLDİ')};
 // Sola kaydır: gönderilecek resim sağdan gelir. Sağa kaydır (ya da telefonun geri tuşu): asıl ekrana döner.
-let acik=false,dk=null;const on=$('on'),ana=document.querySelector('.in');
-const yer=x=>on.style.transform=`translateX(${x}px)`;
-function hazir(){const c1=$('cp'),c2=$('cp2');c2.style.height=c1.offsetHeight+'px';c2.style.fontSize=getComputedStyle(c1).fontSize;on.firstElementChild.style.height=win.firstElementChild.offsetHeight+'px'; // KOPYALA ile aynı boy, aynı yer
- const d=resim();dosya=d?new File([Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0))],'Kur '+dmy(new Date()).replace(/\./g,'-')+'.png',{type:'image/png'}):null;$('rs').innerHTML=d?`<img src="${d}" alt="Gönderilecek resim">`:'Önce kuru alın';on.style.visibility='visible'}
-function bitir(a,geri){on.classList.add('hz');yer(a?0:on.offsetWidth);on.inert=!a;ana.inert=a;
- if(a&&!acik)history.pushState({on:1},'');if(!a&&acik&&!geri)history.back();acik=a;
- clearTimeout(bitir.t);bitir.t=setTimeout(()=>{on.classList.remove('hz');if(!acik){on.style.visibility='hidden';on.style.transform=''}},240)}
-window.addEventListener('popstate',()=>{if(acik)bitir(false,true)});
-const win=document.querySelector('.win');
+// Sağa kaydır: kur listesi soldan gelir; sola kaydır: asıl ekrana döner.
+let ek=0,yn=0,dk=null;const on=$('on'),ls=$('ls'),ana=document.querySelector('.in'),win=document.querySelector('.win'); // ek: -1 liste, 0 asıl ekran, 1 resim
+const pn=y=>y<0?ls:on,yer=(y,x)=>pn(y).style.transform=`translateX(${x}px)`;
+function hazir(y){const b=pn(y);b.firstElementChild.style.height=win.firstElementChild.offsetHeight+'px';b.style.visibility='visible';if(y<0){const c=$('cp');b.style.setProperty('--r',c.offsetHeight+'px');b.style.setProperty('--f',getComputedStyle(c).fontSize);return liste()}
+ const c1=$('cp'),c2=$('cp2');c2.style.height=c1.offsetHeight+'px';c2.style.fontSize=getComputedStyle(c1).fontSize; // KOPYALA ile aynı boy, aynı yer
+ const d=resim();dosya=d?new File([Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0))],'Kur '+dmy(new Date()).replace(/\./g,'-')+'.png',{type:'image/png'}):null;$('rs').innerHTML=d?`<img src="${d}" alt="Gönderilecek resim">`:'Önce kuru alın'}
+function bitir(y,a,geri){const b=pn(y),es=ek;b.classList.add('hz');yer(y,a?0:y*b.offsetWidth);b.inert=!a;ana.inert=a;ek=a?y:0;
+ if(a&&!es)history.pushState({on:1},'');if(!a&&es&&!geri)history.back();
+ clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('hz');if(pn(ek)!=b||!ek){b.style.visibility='hidden';b.style.transform=''}},240)}
+window.addEventListener('popstate',()=>{if(ek)bitir(ek,false,true)});
 win.addEventListener('touchstart',e=>{const t=e.touches[0];dk=e.touches.length>1||t.clientX<20||t.clientX>innerWidth-20?null:{x:t.clientX,y:t.clientY,z:Date.now(),k:0}},{passive:true}); // kenarlar telefonun kendi geri hareketine kalır
 win.addEventListener('touchmove',e=>{if(!dk)return;const t=e.touches[0],dx=t.clientX-dk.x,dy=t.clientY-dk.y;
- if(!dk.k){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.3||(acik?dx<0:dx>0)){dk=null;return}
-  dk.k=1;clearTimeout(bitir.t);on.classList.remove('hz');if(!acik){document.activeElement?.blur?.();hazir()}}
- if(e.cancelable)e.preventDefault();dk.d=dx;const w=on.offsetWidth;yer(Math.max(0,Math.min(w,acik?dx:dx+w)))},{passive:false});
-win.addEventListener('touchend',()=>{if(dk?.k){const d=Math.abs(dk.d),h=d/(Date.now()-dk.z),dogru=acik?dk.d>0:dk.d<0;const gec=dogru&&(d>on.offsetWidth*.3||(d>40&&h>.4));bitir(gec?!acik:acik)}dk=null});
-win.addEventListener('touchcancel',()=>{if(dk?.k)bitir(acik);dk=null});
+ if(!dk.k){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;const y=dx<0?1:-1;if(Math.abs(dx)<Math.abs(dy)*1.3||ek==y){dk=null;return}
+  dk.k=ek||y;const b=pn(dk.k);clearTimeout(b.t);b.classList.remove('hz');if(!ek){document.activeElement?.blur?.();hazir(dk.k)}}
+ if(e.cancelable)e.preventDefault();dk.d=dx;const y=dk.k,w=pn(y).offsetWidth;yer(y,y*Math.max(0,Math.min(w,(ek?0:w)+dx*y)))},{passive:false});
+win.addEventListener('touchend',()=>{if(dk?.k){const y=dk.k,d=Math.abs(dk.d),h=d/(Date.now()-dk.z),dogru=(ek?dk.d*y>0:dk.d*y<0),gec=dogru&&(d>win.offsetWidth*.3||(d>40&&h>.4));bitir(y,gec?!ek:!!ek)}dk=null});
+win.addEventListener('touchcancel',()=>{if(dk?.k)bitir(dk.k,!!ek);dk=null});
+// Kur listesi: gecmis.json (her gün bir satır eklenir). MERKEZ'de tarih, kurun geçerli olduğu gündür (bir önceki iş günü 15:30 kuru).
+let G=null,lt='M',ayAc=null;
+const AYLAR=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+function satirlar(){const n=new Date(),bg=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`,v=G[lt],o=[];
+ // her takvim günü bir satır. Hafta sonu / resmi tatilde son açıklanan kur soluk yazılır; bugünün 11:00 kuru açıklanana kadar çizgi (—)
+ let son=null;for(const d=new Date(Object.keys(v)[0]+'T12:00Z');;d.setUTCDate(d.getUTCDate()+1)){const t=d.toISOString().slice(0,10);if(t>bg)break;const tat=d.getUTCDay()%6==0||(G.M[t]===null&&G.A[t]===null);o.push([t,lt=='A'?v[t]||(tat?son:null):son,tat]);if(v[t])son=v[t]}
+ return {bg,o:o.filter(x=>x[0]>='2026-01-01').reverse()}}
+function ciz(){document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l==lt));
+ if(!G){$('lk').innerHTML='<div class="lb0">Kur listesi alınıyor…</div>';return}
+ const {bg,o}=satirlar(),ay={};for(const x of o)(ay[x[0].slice(0,7)]??=[]).push(x);const k=Object.keys(ay).sort().reverse();
+ ayAc??=new Set(k.slice(0,2)); // bu ay ve önceki ay açık, eskiler dokununca açılır
+ $('lk').innerHTML=k.map(m=>`<section><button class="ay" data-ay="${m}" aria-expanded="${ayAc.has(m)}"><span>${AYLAR[m.slice(5)-1]} ${m.slice(0,4)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5L12 15.5L18 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${ay[m].map(([t,q,tat])=>`<div class="lr${t==bg?' bug':''}${tat?' hs':''}"><span>${t.slice(8)}.${t.slice(5,7)}<i>${GUN[new Date(t+'T12:00').getDay()]}</i></span>${(q?[q[0],q[1],q[1]/q[0]]:[0,0,0]).map(n=>`<span>${n?f(n,4):'—'}</span>`).join('')}</div>`).join('')}</section>`).join('')||'<div class="lb0">Kayıt yok</div>'}
+async function liste(){if(!ek&&s!='H')lt=s;ciz();$('lk').scrollTop=0;try{const x=await fetch('gecmis.json',{cache:'no-store'});if(x.ok){G=await x.json();ciz()}}catch(e){}if(!G)$('lk').innerHTML='<div class="lb0">Kur listesi alınamadı</div>'}
+ls.addEventListener('click',e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-ay]');if(b){lt=b.dataset.l;ciz();$('lk').scrollTop=0}
+ if(a){const m=a.dataset.ay;ayAc.has(m)?ayAc.delete(m):ayAc.add(m);a.setAttribute('aria-expanded',ayAc.has(m))}});
 draw();al('M');
 // Klavye açılınca sayfa yüksekliğini görünür alana sabitle (APK'daki gibi satırlar daralıp üste sığsın)
 const vv=window.visualViewport;
