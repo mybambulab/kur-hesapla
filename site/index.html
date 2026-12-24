@@ -66,8 +66,7 @@ function draw(){
  const k=K[s]||{},ok=!!k.USD,t=$('tarih');
  t.textContent=k.busy?'Kur alınıyor…':k.err?k.err:(k.lbl||dmy(new Date()));t.classList.toggle('err',!!k.err&&!k.busy);
  document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k==s));
- const eU=p($('aUSD').value)>0,eE=p($('aEUR').value)>0,fb=eU||eE; // girilen döviz ne ise Kur bilgisi onu gösterir (TL taban); ikisi birden varsa EURO/USD de
- $('kur').innerHTML=[['usd','$','USD',k.USD],['eur','€','EURO',k.EUR],['par','€/$','EURO/USD',ok?k.EUR/k.USD:0]].filter(r=>!fb||(r[2]==='USD'?eU:r[2]==='EURO'?eE:eU&&eE)).map(r=>`<div class="row"><div class="cur">${dot(r[0],r[1])}${r[2]}</div><div class="v${ok?'':' m'}">${ok?f(r[3],4):'—'}</div></div>`).join('');
+ $('kur').innerHTML=[['usd','$','USD',k.USD],['eur','€','EURO',k.EUR],['par','€/$','EURO/USD',ok?k.EUR/k.USD:0]].map(r=>`<div class="row"><div class="cur">${dot(r[0],r[1])}${r[2]}</div><div class="v${ok?'':' m'}">${ok?f(r[3],4):'—'}</div></div>`).join(''); // ekranda hep üçü; filtre yalnızca kopya resminde
  const tt=ok?p($('aTL').value)+p($('aUSD').value)*k.USD+p($('aEUR').value)*k.EUR:0;
  $('kar').innerHTML=[['tl','₺','TL KARŞILIĞI',tt,'₺'],['usd','$','USD KARŞILIĞI',ok?tt/k.USD:0,'$'],['eur','€','EURO KARŞILIĞI',ok?tt/k.EUR:0,'€']].map(x=>`<div class="row"><div class="cur w">${dot(x[0],x[1])}${x[2]}</div><div class="v${tt?'':' m'}">${f(x[3])} ${x[4]}</div></div>`).join('');
 }
