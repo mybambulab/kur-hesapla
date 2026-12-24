@@ -75,6 +75,7 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
 .lk>:first-child .ay{border-top:0}.ay+.lr{border-top:0}
 .ay svg{width:18px;height:18px;transition:transform .15s}.ay[aria-expanded=true] svg{transform:rotate(180deg)}
 .ay[aria-expanded=false]~*{display:none}
+.lin .cp{margin:0}.lin .cp[hidden]{display:none}
 /* filtre: sağ üst düğme + alttan açılan pencere */
 .lst .top{position:relative}
 .fb{position:absolute;right:16px;top:50%;margin-top:-21px;width:42px;height:42px;border:0;border-radius:50%;padding:0;background:var(--acc);color:#fff;display:grid;place-items:center;cursor:pointer}.fb svg{width:22px;height:22px;display:block}
@@ -115,7 +116,7 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
  <div class="onz lst" id="ls" inert aria-label="Kur listesi">
   <div class="top"><h1>Kur listesi<small id="fa"></small></h1><button class="fb" id="fb" aria-label="Filtre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H20M7 12H17M10 18H14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
   <div class="lin"><div class="seg" role="group" aria-label="Liste seçimi"><button data-l="M">MERKEZ</button><button data-l="A">11:00</button></div>
-  <div class="lbx"><div class="lr bas"><span>Tarih</span><span>USD</span><span>EURO</span><span>Parite</span></div><div class="lk" id="lk"></div></div></div>
+  <div class="lbx"><div class="lr bas"><span>Tarih</span><span>USD</span><span>EURO</span><span>Parite</span></div><div class="lk" id="lk"></div></div><button class="cp" id="ltm" hidden>TEMİZLE</button></div>
   <div class="fo" id="fo"></div>
   <div class="fp" id="fp" role="dialog" aria-label="Filtre" inert>
    <div class="fy"><button id="fo1" aria-label="Önceki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6L9 12L15 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="fbs"></button><button id="fo2" aria-label="Sonraki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
@@ -268,7 +269,7 @@ let dosya=null;$('cp2').onclick=async()=>{const y=t=>{$('cp2').textContent=t;set
 // Sağa kaydır: kur listesi soldan gelir; sola kaydır: asıl ekrana döner.
 let ek=0,yn=0,dk=null;const on=$('on'),ls=$('ls'),ana=document.querySelector('.in'),win=document.querySelector('.win'); // ek: -1 liste, 0 asıl ekran, 1 resim
 const pn=y=>y<0?ls:on,yer=(y,x)=>pn(y).style.transform=`translateX(${x}px)`;
-function hazir(y){const b=pn(y);b.firstElementChild.style.height=win.firstElementChild.offsetHeight+'px';b.style.visibility='visible';if(y<0){const c=$('cp');b.style.setProperty('--r',c.offsetHeight+'px');b.style.setProperty('--f',getComputedStyle(c).fontSize);return liste()}
+function hazir(y){const b=pn(y);b.firstElementChild.style.height=win.firstElementChild.offsetHeight+'px';b.style.visibility='visible';if(y<0){const c=$('cp');b.style.setProperty('--r',c.offsetHeight+'px');b.style.setProperty('--f',getComputedStyle(c).fontSize);$('ltm').style.height=c.offsetHeight+'px';$('ltm').style.fontSize=getComputedStyle(c).fontSize;return liste()}
  const c1=$('cp'),c2=$('cp2');c2.style.height=c1.offsetHeight+'px';c2.style.fontSize=getComputedStyle(c1).fontSize; // KOPYALA ile aynı boy, aynı yer
  const d=resim();dosya=d?new File([Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0))],'Kur '+dmy(new Date()).replace(/\./g,'-')+'.png',{type:'image/png'}):null;$('rs').innerHTML=d?`<img src="${d}" alt="Gönderilecek resim">`:'Önce kuru alın'}
 function bitir(y,a,geri){const b=pn(y),es=ek;b.classList.add('hz');yer(y,a?0:y*b.offsetWidth);b.inert=!a;ana.inert=a;ek=a?y:0;
@@ -311,8 +312,8 @@ function fciz(){const b=bugunI(),y0=+ILK.slice(0,4),y1=+b.slice(0,4),tk=fgor=='g
  $('fsc').style.display=tk?'':'none';$('fsc').textContent=fs2?trh(fs1)+' – '+trh(fs2):fs1?trh(fs1)+' '+gunAd(fs1):tk?`${AYLAR[fay-1]} ${fyil} · ayın tamamı`:''}
 function fac(a){ls.classList.toggle('fac',a);$('fp').inert=!a;ls.querySelector('.lin').inert=a;if(!a)return;
  const v=fil||[bugunI(),''];fyil=+v[0].slice(0,4);fay=fil?+v[0].slice(5,7):0;fgor=fil?'gun':'ay';fs1=fs2='';if(fil&&!ayFil(fil)){fs1=fil[0];fs2=fil[1]==fil[0]?'':fil[1]}fciz()}
-function fuy(v){fil=v;ayAc=null;$('fb').classList.toggle('akt',!!v);$('fa').textContent=v?(ayFil(v)&&v[0]!=v[1]?AYLAR[+v[0].slice(5,7)-1]+' '+v[0].slice(0,4):v[0]==v[1]?trh(v[0])+' '+gunAd(v[0]):trh(v[0])+' – '+trh(v[1])):'';fac(false);ciz();$('lk').scrollTop=0}
-$('fb').onclick=()=>fac(!ls.classList.contains('fac'));$('fo').onclick=()=>fac(false);$('ft').onclick=()=>fuy(null);
+function fuy(v){fil=v;ayAc=null;$('fb').classList.toggle('akt',!!v);$('ltm').hidden=!v;$('fa').textContent=v?(ayFil(v)&&v[0]!=v[1]?AYLAR[+v[0].slice(5,7)-1]+' '+v[0].slice(0,4):v[0]==v[1]?trh(v[0])+' '+gunAd(v[0]):trh(v[0])+' – '+trh(v[1])):'';fac(false);ciz();$('lk').scrollTop=0}
+$('fb').onclick=()=>fac(!ls.classList.contains('fac'));$('fo').onclick=()=>fac(false);$('ft').onclick=$('ltm').onclick=()=>fuy(null);
 $('fg').onclick=()=>fuy(fs1?[fs1,fs2||fs1]:fay?[`${fyil}-${iki(fay)}-01`,aySon(fyil,fay)]:null);
 const fgit=n=>{if(fgor=='ay'){fyil+=n;fay=0}else{const q=fyil*12+fay-1+n;fyil=Math.floor(q/12);fay=q%12+1}fciz()};$('fo1').onclick=()=>fgit(-1);$('fo2').onclick=()=>fgit(1);
 $('fbs').onclick=()=>{fgor='ay';fciz()};
