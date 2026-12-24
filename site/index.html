@@ -26,7 +26,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Se
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
 .seg button{height:var(--r);border:0;border-radius:11px;background:transparent;color:var(--ink);font:700 var(--f) system-ui,sans-serif;cursor:pointer}
 .seg button.on{background:var(--dark);color:var(--on)}
-.seg button:focus-visible,.cp:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg button:focus-visible,.cp:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.field:focus-within{outline:2.5px solid var(--acc);outline-offset:1px;border-color:var(--acc)} /* odak tüm kutuyu (simge dâhil) sarar */
+.field input:focus,.field input:focus-visible{outline:none}
+input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h2{font-size:calc(var(--f) * .72);color:var(--mut);margin:0 0 4px;font-weight:600}
 .box{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:10px;padding:4px 12px;border-top:1px solid var(--line);min-height:var(--r)}.row:first-child{border-top:0}
