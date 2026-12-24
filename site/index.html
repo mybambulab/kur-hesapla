@@ -34,7 +34,8 @@ h2{font-size:calc(var(--f) * .72);color:var(--mut);margin:0 0 4px;font-weight:60
 .box{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:10px;padding:4px 12px;border-top:1px solid var(--line);min-height:var(--r)}.row:first-child{border-top:0}
 .cur{display:flex;align-items:center;gap:10px;width:calc(var(--f) * 6.4);font-weight:600;flex:none;white-space:nowrap}.cur.w{flex:none;width:34%;min-width:0}
-.cur.w~.v{flex:1;min-width:0;overflow:hidden;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:calc(var(--r) - 10px);display:flex;align-items:center;justify-content:flex-end} /* dar/zoom'lu ekranda sayı küçülüp kutuya sığsın (telefonun büyük yazı ayarı) */ /* Karşılıklar değeri Tutar'daki gibi sabit genişlikte kutuda (sayıya göre değişmez) */
+.cur.w~.v{flex:1;min-width:0;overflow:hidden;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:calc(var(--r) - 10px);display:flex;align-items:center;justify-content:flex-end}
+.cur.w~.v .vt{flex:none;white-space:nowrap} /* büzülmesin ki gerçek genişliği ölçülebilsin */ /* dar/zoom'lu ekranda sayı küçülüp kutuya sığsın (telefonun büyük yazı ayarı) */ /* Karşılıklar değeri Tutar'daki gibi sabit genişlikte kutuda (sayıya göre değişmez) */
 .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(9px,2.8cqw,var(--f))} /* etiket ekran genişliğine göre küçülüp sığsın */
 .dot{width:calc(var(--f) * 1.45);height:calc(var(--f) * 1.45);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:calc(var(--f) * .66);font-weight:700;flex:none}
 .v{flex:1;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.v.m{color:var(--mut);font-weight:500}
@@ -93,7 +94,7 @@ function fitKar(){
  const cap=Math.max(11, vs[0].clientHeight*0.6), avail=vs[0].clientWidth-24; let fs=cap;
  vs.forEach(v=>{const t=v.querySelector('.vt'); if(t) t.style.fontSize=cap+'px';});
  vs.forEach(v=>{const t=v.querySelector('.vt'); if(!t) return; const w=t.getBoundingClientRect().width; if(w>avail) fs=Math.min(fs, cap*avail/w);});
- fs=Math.max(10, fs);
+ fs=Math.max(10, fs*0.97);
  vs.forEach(v=>{const t=v.querySelector('.vt'); if(t) t.style.fontSize=fs+'px';});
 }
 // Düğmeye basınca kur bir kez alınır; HAREM her basışta yeniden alınır. Alınamazsa eski kurla hesap yapılmaz.
