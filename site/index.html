@@ -33,7 +33,8 @@ input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h2{font-size:calc(var(--f) * .72);color:var(--mut);margin:0 0 4px;font-weight:600}
 .box{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:10px;padding:4px 12px;border-top:1px solid var(--line);min-height:var(--r)}.row:first-child{border-top:0}
-.cur{display:flex;align-items:center;gap:10px;width:calc(var(--f) * 6.4);font-weight:600;flex:none;white-space:nowrap}.cur.w{width:auto;flex:1;min-width:0}.cur.w~.v{flex:none} /* Karşılıklar: değer tam, etiket kısalır — iPhone'da çakışmasın */
+.cur{display:flex;align-items:center;gap:10px;width:calc(var(--f) * 6.4);font-weight:600;flex:none;white-space:nowrap}.cur.w{width:auto;flex:1;min-width:0}
+.cur.w~.v{flex:none;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:calc(var(--r) - 10px);display:flex;align-items:center;justify-content:flex-end} /* Karşılıklar değeri Tutar'daki gibi kutucukta — çakışma biter */
 .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{width:calc(var(--f) * 1.45);height:calc(var(--f) * 1.45);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:calc(var(--f) * .66);font-weight:700;flex:none}
 .v{flex:1;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.v.m{color:var(--mut);font-weight:500}
