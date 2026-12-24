@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Kur hesapla</title>
 <meta name="claude:search" content="Telefonda ana ekrana eklenen kur hesaplama sayfası. MERKEZ, 11:00 ve HAREM düğmeleriyle dolar ve euro kuru seçilir, TL, dolar ve euro tutarları girilir, karşılıklar ve toplam görünür, Kopyala düğmesi sonucun resmini çıkarır. Döviz çevirici.">
 <meta name="theme-color" content="#15171c">
@@ -14,6 +14,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9ebee,#111318);--card:light-dark(#fff,#1b1e25);--ink:light-dark(#15171c,#eef0f4);--mut:light-dark(#69707d,#9aa1ad);--line:light-dark(#e3e6eb,#2a2e37);--dark:light-dark(#15171c,#eef0f4);--on:light-dark(#fff,#15171c);--tl:#1f6fe0;--usd:#1a9b4b;--eur:#d6332e;--par:#e0a800;--acc:#1f6fe0;--soft:light-dark(#f4f5f7,#22262e)}
 *{box-sizing:border-box;min-width:0}
+*{touch-action:pan-x pan-y} /* iki parmak ve çift dokunma zoomu kapalı, kaydırma açık */
 html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%} /* telefonun büyük yazı ayarı sayfayı şişirmesin */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overscroll-behavior:none;height:var(--apph,100dvh)}
 /* pencere ekranın boyunu doldurur; satırlar ve yazılar ekran boyuna göre büyür (11 satır + 3 başlık) */
@@ -33,10 +34,10 @@ input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 h2{font-size:calc(var(--f) * .72);color:var(--mut);margin:0 0 4px;font-weight:600}
 .box{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:10px;padding:4px 12px;border-top:1px solid var(--line);min-height:var(--r)}.row:first-child{border-top:0}
-.cur{display:flex;align-items:center;gap:10px;width:calc(var(--f) * 6.4);font-weight:600;flex:none;white-space:nowrap}.cur.w{flex:none;width:40%;min-width:0}
+.cur{display:flex;align-items:center;gap:10px;width:calc(var(--f) * 6.4);font-weight:600;flex:none;white-space:nowrap}.box .cur,.box .cur.w{flex:none;width:max(calc(var(--f) * 6.4),40%);min-width:0} /* Tutar ve Değerler kutuları birebir aynı genişlikte */
 .cur.w~.v{flex:1;min-width:0;overflow:hidden;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:calc(var(--r) - 10px);display:flex;align-items:center;justify-content:flex-end}
-.cur.w~.v .vt{flex:none;white-space:nowrap} /* büzülmesin ki gerçek genişliği ölçülebilsin */ /* dar/zoom'lu ekranda sayı küçülüp kutuya sığsın (telefonun büyük yazı ayarı) */ /* Karşılıklar değeri Tutar'daki gibi sabit genişlikte kutuda (sayıya göre değişmez) */
-.lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(11px,4.8cqw,var(--f))} /* etiket ekran genişliğine göre küçülüp sığsın */
+.cur.w~.v .vt{flex:none;white-space:nowrap;line-height:1} /* büzülmesin ki gerçek genişliği ölçülebilsin */ /* dar/zoom'lu ekranda sayı küçülüp kutuya sığsın (telefonun büyük yazı ayarı) */ /* Karşılıklar değeri Tutar'daki gibi sabit genişlikte kutuda (sayıya göre değişmez) */
+.lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--f)} /* punto fitKar ile sütuna göre */ /* etiket ekran genişliğine göre küçülüp sığsın */
 .dot{width:calc(var(--f) * 1.45);height:calc(var(--f) * 1.45);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:calc(var(--f) * .66);font-weight:700;flex:none}
 .v{flex:1;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.v.m{color:var(--mut);font-weight:500}
 input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);font:700 var(--f) system-ui,sans-serif;text-align:right;padding:0 12px;font-variant-numeric:tabular-nums}
@@ -90,11 +91,14 @@ function draw(){
 }
 // Karşılıklar değerini kutuya göre büyüt/küçült: en uzun sayıya göre tek punto, üçü de aynı (simetri) — kutuyu tam kullanır
 function fitKar(){
+ // etiketler: üçü de aynı punto, en uzunu sütuna tam sığacak kadar büyük
+ const ls=[...document.querySelectorAll('.cur.w .lab')];
+ if(ls.length){ls.forEach(l=>l.style.fontSize='');const b=parseFloat(getComputedStyle(ls[0]).fontSize),k=Math.min(1,...ls.map(l=>{const c=l.parentNode,d=c.firstElementChild,g=parseFloat(getComputedStyle(c).columnGap)||0;return (c.clientWidth-d.offsetWidth-g-1)/l.scrollWidth}));ls.forEach(l=>l.style.fontSize=Math.floor(b*k*10)/10+'px')}
  const vs=[...document.querySelectorAll('.cur.w ~ .v')]; if(!vs.length) return;
  const cap=Math.max(11, vs[0].clientHeight*0.6), avail=vs[0].clientWidth-24; let fs=cap;
  vs.forEach(v=>{const t=v.querySelector('.vt'); if(t) t.style.fontSize=cap+'px';});
  vs.forEach(v=>{const t=v.querySelector('.vt'); if(!t) return; const w=t.getBoundingClientRect().width; if(w>avail) fs=Math.min(fs, cap*avail/w);});
- fs=Math.max(10, fs*0.97);
+ fs=Math.max(7, fs*0.97);
  vs.forEach(v=>{const t=v.querySelector('.vt'); if(t) t.style.fontSize=fs+'px';});
 }
 // Tutar (elle girilen) alanları da kutuya göre: üç kutuda tek punto, uzun sayıda küçülüp simge görünür kalsın
@@ -110,7 +114,7 @@ function fitTutar(){
   const avail=fd.clientWidth-20, tot=wn+6+ws;
   if(tot>avail) fs=Math.min(fs, cap*avail/tot);
  });
- fs=Math.max(10, fs*0.97);
+ fs=Math.max(7, fs*0.97);
  fds.forEach(fd=>fd.style.setProperty('--tf', fs+'px'));
 }
 // Düğmeye basınca kur bir kez alınır; HAREM her basışta yeniden alınır. Alınamazsa eski kurla hesap yapılmaz.
@@ -198,6 +202,8 @@ draw();al('M');
 const vv=window.visualViewport;
 function fitVV(){document.documentElement.style.setProperty('--apph',(vv?vv.height:window.innerHeight)+'px');requestAnimationFrame(()=>{fitKar();fitTutar();});}
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);}window.addEventListener('resize',fitVV);fitVV();
+// iPhone iki parmak zoomu kapalı (Safari viewport ayarını dinlemez)
+['gesturestart','gesturechange'].forEach(g=>document.addEventListener(g,e=>e.preventDefault(),{passive:false}));
 // uygulamaya geri dönünce kurları yeniden al (gün değişmiş olabilir)
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){K={};al(s)}});
 if('serviceWorker'in navigator&&location.protocol=='https:'&&!/claude/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});
