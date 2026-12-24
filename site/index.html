@@ -14,7 +14,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9ebee,#111318);--card:light-dark(#fff,#1b1e25);--ink:light-dark(#15171c,#eef0f4);--mut:light-dark(#69707d,#9aa1ad);--line:light-dark(#e3e6eb,#2a2e37);--dark:light-dark(#15171c,#eef0f4);--on:light-dark(#fff,#15171c);--tl:#1f6fe0;--usd:#1a9b4b;--eur:#d6332e;--par:#e0a800;--acc:#1f6fe0;--soft:light-dark(#f4f5f7,#22262e)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%} /* telefonun büyük yazı ayarı sayfayı şişirmesin */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overscroll-behavior:none;height:var(--apph,100dvh)}
 /* pencere ekranın boyunu doldurur; satırlar ve yazılar ekran boyuna göre büyür (11 satır + 3 başlık) */
 .win{width:100%;max-width:560px;background:var(--card);border-radius:22px;box-shadow:0 20px 50px rgba(0,0,0,.18);overflow:hidden;display:flex;flex-direction:column;height:100%}
@@ -34,7 +34,7 @@ h2{font-size:calc(var(--f) * .72);color:var(--mut);margin:0 0 4px;font-weight:60
 .box{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:10px;padding:4px 12px;border-top:1px solid var(--line);min-height:var(--r)}.row:first-child{border-top:0}
 .cur{display:flex;align-items:center;gap:10px;width:calc(var(--f) * 6.4);font-weight:600;flex:none;white-space:nowrap}.cur.w{flex:none;width:34%;min-width:0}
-.cur.w~.v{flex:1;min-width:0;overflow:hidden;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:calc(var(--r) - 10px);display:flex;align-items:center;justify-content:flex-end} /* Karşılıklar değeri Tutar'daki gibi sabit genişlikte kutuda (sayıya göre değişmez) */
+.cur.w~.v{flex:1;min-width:0;overflow:hidden;white-space:nowrap;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;height:calc(var(--r) - 10px);display:flex;align-items:center;justify-content:flex-end;font-size:clamp(11px,4cqw,var(--f))} /* dar/zoom'lu ekranda sayı küçülüp kutuya sığsın (telefonun büyük yazı ayarı) */ /* Karşılıklar değeri Tutar'daki gibi sabit genişlikte kutuda (sayıya göre değişmez) */
 .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(9px,2.8cqw,var(--f))} /* etiket ekran genişliğine göre küçülüp sığsın */
 .dot{width:calc(var(--f) * 1.45);height:calc(var(--f) * 1.45);border-radius:50%;display:grid;place-items:center;color:#fff;font-size:calc(var(--f) * .66);font-weight:700;flex:none}
 .v{flex:1;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.v.m{color:var(--mut);font-weight:500}
