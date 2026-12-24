@@ -45,8 +45,8 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
 .ktog.on{background:var(--usd)}
 .ktog.off{background:rgba(224,54,46,.42)}
 .field{flex:1;display:flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 10px}
-.field input{flex:1;width:100%;border:0;background:transparent;height:calc(var(--r) - 12px);padding:0;text-align:right;font:700 var(--f) system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
-.field .suf{color:var(--mut);font-weight:800;min-width:12px;text-align:center}
+.field input{flex:1;width:100%;border:0;background:transparent;height:calc(var(--r) - 12px);padding:0;text-align:right;font:700 var(--tf,var(--f)) system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.field .suf{color:var(--mut);font-weight:800;min-width:12px;text-align:center;font-size:var(--tf,var(--f))}
 .del .sic,.ktog .sic{width:84%;height:84%;display:block}
 .del:focus,.ktog:focus,.del:focus-visible,.ktog:focus-visible{outline:none}
 .del{flex:none;width:calc(var(--f) * 1.7);height:calc(var(--f) * 1.7);border-radius:50%;border:0;background:rgba(224,54,46,.40);color:#fff;font-weight:800;font-size:calc(var(--f) * .9);line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -86,7 +86,7 @@ function draw(){
  $('kur').innerHTML=[['usd','$','USD',k.USD],['eur','€','EURO',k.EUR],['par','€/$','EURO/USD',ok?k.EUR/k.USD:0]].map(r=>`<div class="row"><div class="cur">${dot(r[0],r[1])}${r[2]}</div><div class="v${ok?'':' m'}">${ok?f(r[3],4):'—'}</div></div>`).join(''); // ekranda hep üçü; filtre yalnızca kopya resminde
  const tt=ok?p($('aTL').value)+p($('aUSD').value)*k.USD+p($('aEUR').value)*k.EUR:0;
  $('kar').innerHTML=[['tl','₺','TL KARŞILIĞI',tt,'₺'],['usd','$','USD KARŞILIĞI',ok?tt/k.USD:0,'$'],['eur','€','EURO KARŞILIĞI',ok?tt/k.EUR:0,'€']].map(x=>`<div class="row"><div class="cur w">${dot(x[0],x[1])}<span class="lab">${x[2]}</span></div><div class="v${tt?'':' m'}"><span class="vt">${f(x[3])} ${x[4]}</span></div><button class="ktog ${karSel[x[0]]?'on':'off'}" data-ks="${x[0]}" aria-label="Kopyaya kat / çıkar">${karSel[x[0]]?SVGV:SVGX}</button></div>`).join('');
- fitKar();
+ fitKar();fitTutar();
 }
 // Karşılıklar değerini kutuya göre büyüt/küçült: en uzun sayıya göre tek punto, üçü de aynı (simetri) — kutuyu tam kullanır
 function fitKar(){
@@ -96,6 +96,22 @@ function fitKar(){
  vs.forEach(v=>{const t=v.querySelector('.vt'); if(!t) return; const w=t.getBoundingClientRect().width; if(w>avail) fs=Math.min(fs, cap*avail/w);});
  fs=Math.max(10, fs*0.97);
  vs.forEach(v=>{const t=v.querySelector('.vt'); if(t) t.style.fontSize=fs+'px';});
+}
+// Tutar (elle girilen) alanları da kutuya göre: üç kutuda tek punto, uzun sayıda küçülüp simge görünür kalsın
+function fitTutar(){
+ const fds=[...document.querySelectorAll('.field')]; if(!fds.length) return;
+ const cv=fitTutar._c||(fitTutar._c=document.createElement('canvas').getContext('2d'));
+ const cap=Math.max(11, fds[0].clientHeight*0.6); let fs=cap;
+ fds.forEach(fd=>{
+  const inp=fd.querySelector('input'), sf=fd.querySelector('.suf');
+  const txt=(inp.value||inp.placeholder||'');
+  cv.font='700 '+cap+'px system-ui,sans-serif'; const wn=cv.measureText(txt).width;
+  cv.font='800 '+cap+'px system-ui,sans-serif'; const ws=Math.max(sf?cv.measureText(sf.textContent).width:0,12);
+  const avail=fd.clientWidth-20, tot=wn+6+ws;
+  if(tot>avail) fs=Math.min(fs, cap*avail/tot);
+ });
+ fs=Math.max(10, fs*0.97);
+ fds.forEach(fd=>fd.style.setProperty('--tf', fs+'px'));
 }
 // Düğmeye basınca kur bir kez alınır; HAREM her basışta yeniden alınır. Alınamazsa eski kurla hesap yapılmaz.
 async function al(k){
@@ -175,7 +191,7 @@ $('cp').onclick=async()=>{const r=await kopyala().catch(()=>'hata');$('cp').text
 draw();al('M');
 // Klavye açılınca sayfa yüksekliğini görünür alana sabitle (APK'daki gibi satırlar daralıp üste sığsın)
 const vv=window.visualViewport;
-function fitVV(){document.documentElement.style.setProperty('--apph',(vv?vv.height:window.innerHeight)+'px');requestAnimationFrame(fitKar);}
+function fitVV(){document.documentElement.style.setProperty('--apph',(vv?vv.height:window.innerHeight)+'px');requestAnimationFrame(()=>{fitKar();fitTutar();});}
 if(vv){vv.addEventListener('resize',fitVV);vv.addEventListener('scroll',fitVV);}window.addEventListener('resize',fitVV);fitVV();
 // uygulamaya geri dönünce kurları yeniden al (gün değişmiş olabilir)
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){K={};al(s)}});
