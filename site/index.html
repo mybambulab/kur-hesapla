@@ -44,6 +44,8 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
 .field{flex:1;display:flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .field input{flex:1;width:100%;border:0;background:transparent;height:calc(var(--r) - 12px);padding:0;text-align:right;font:700 var(--f) system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .field .suf{color:var(--mut);font-weight:800;min-width:12px;text-align:center}
+.del .sic,.ktog .sic{width:84%;height:84%;display:block}
+.del:focus,.ktog:focus,.del:focus-visible,.ktog:focus-visible{outline:none}
 .del{flex:none;width:calc(var(--f) * 1.7);height:calc(var(--f) * 1.7);border-radius:50%;border:0;background:rgba(224,54,46,.40);color:#fff;font-weight:800;font-size:calc(var(--f) * .9);line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
 </style></head><body>
 <div class="win">
@@ -52,9 +54,9 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
   <div class="seg" role="group" aria-label="Kur seçimi"><button data-k="M" class="on">MERKEZ</button><button data-k="A">11:00</button><button data-k="H">HAREM</button></div>
   <div><h2>Kur bilgisi</h2><div class="box" id="kur"></div></div>
   <div><h2>Tutar (elle girilir)</h2><div class="box">
-   <div class="row"><div class="cur"><span class="dot" style="background:var(--tl)">₺</span>TL</div><div class="field"><input id="aTL" inputmode="decimal" enterkeyhint="next" placeholder="0,00" autocomplete="off"><span class="suf">₺</span></div><button class="del" data-del="TL" aria-label="Sil">×</button></div>
-   <div class="row"><div class="cur"><span class="dot" style="background:var(--usd)">$</span>USD</div><div class="field"><input id="aUSD" inputmode="decimal" enterkeyhint="next" placeholder="0,00" autocomplete="off"><span class="suf">$</span></div><button class="del" data-del="USD" aria-label="Sil">×</button></div>
-   <div class="row"><div class="cur"><span class="dot" style="background:var(--eur)">€</span>EURO</div><div class="field"><input id="aEUR" inputmode="decimal" enterkeyhint="done" placeholder="0,00" autocomplete="off"><span class="suf">€</span></div><button class="del" data-del="EUR" aria-label="Sil">×</button></div>
+   <div class="row"><div class="cur"><span class="dot" style="background:var(--tl)">₺</span>TL</div><div class="field"><input id="aTL" inputmode="decimal" enterkeyhint="next" placeholder="0,00" autocomplete="off"><span class="suf">₺</span></div><button class="del" data-del="TL" aria-label="Sil"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
+   <div class="row"><div class="cur"><span class="dot" style="background:var(--usd)">$</span>USD</div><div class="field"><input id="aUSD" inputmode="decimal" enterkeyhint="next" placeholder="0,00" autocomplete="off"><span class="suf">$</span></div><button class="del" data-del="USD" aria-label="Sil"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
+   <div class="row"><div class="cur"><span class="dot" style="background:var(--eur)">€</span>EURO</div><div class="field"><input id="aEUR" inputmode="decimal" enterkeyhint="done" placeholder="0,00" autocomplete="off"><span class="suf">€</span></div><button class="del" data-del="EUR" aria-label="Sil"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg></button></div>
   </div></div>
   <div><h2>Karşılıklar</h2><div class="box" id="kar"></div></div>
   <button class="cp" id="cp">KOPYALA</button>
@@ -72,13 +74,15 @@ const f=(n,d=2)=>(n||0).toLocaleString('tr-TR',{minimumFractionDigits:d,maximumF
 const p=v=>{v=String(v||'').replace(/\s/g,'').replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isNaN(n)?0:n};
 const dmy=d=>`${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
 const dot=(c,b)=>`<span class="dot" style="background:var(--${c})">${b}</span>`;
+const SVGX='<svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>';
+const SVGV='<svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function draw(){
  const k=K[s]||{},ok=!!k.USD,t=$('tarih');
  t.textContent=k.busy?'Kur alınıyor…':k.err?k.err:(k.lbl||dmy(new Date()));t.classList.toggle('err',!!k.err&&!k.busy);
  document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k==s));
  $('kur').innerHTML=[['usd','$','USD',k.USD],['eur','€','EURO',k.EUR],['par','€/$','EURO/USD',ok?k.EUR/k.USD:0]].map(r=>`<div class="row"><div class="cur">${dot(r[0],r[1])}${r[2]}</div><div class="v${ok?'':' m'}">${ok?f(r[3],4):'—'}</div></div>`).join(''); // ekranda hep üçü; filtre yalnızca kopya resminde
  const tt=ok?p($('aTL').value)+p($('aUSD').value)*k.USD+p($('aEUR').value)*k.EUR:0;
- $('kar').innerHTML=[['tl','₺','TL KARŞILIĞI',tt,'₺'],['usd','$','USD KARŞILIĞI',ok?tt/k.USD:0,'$'],['eur','€','EURO KARŞILIĞI',ok?tt/k.EUR:0,'€']].map(x=>`<div class="row"><div class="cur w">${dot(x[0],x[1])}${x[2]}</div><div class="v${tt?'':' m'}">${f(x[3])} ${x[4]}</div><button class="ktog ${karSel[x[0]]?'on':'off'}" data-ks="${x[0]}" aria-label="Kopyaya kat / çıkar">${karSel[x[0]]?'✓':'×'}</button></div>`).join('');
+ $('kar').innerHTML=[['tl','₺','TL KARŞILIĞI',tt,'₺'],['usd','$','USD KARŞILIĞI',ok?tt/k.USD:0,'$'],['eur','€','EURO KARŞILIĞI',ok?tt/k.EUR:0,'€']].map(x=>`<div class="row"><div class="cur w">${dot(x[0],x[1])}${x[2]}</div><div class="v${tt?'':' m'}">${f(x[3])} ${x[4]}</div><button class="ktog ${karSel[x[0]]?'on':'off'}" data-ks="${x[0]}" aria-label="Kopyaya kat / çıkar">${karSel[x[0]]?SVGV:SVGX}</button></div>`).join('');
 }
 // Düğmeye basınca kur bir kez alınır; HAREM her basışta yeniden alınır. Alınamazsa eski kurla hesap yapılmaz.
 async function al(k){
