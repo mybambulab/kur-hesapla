@@ -264,7 +264,7 @@ function satirlar(){const n=new Date(),bg=`${n.getFullYear()}-${String(n.getMont
 function ciz(){document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l==lt));
  if(!G){$('lk').innerHTML='<div class="lb0">Kur listesi alınıyor…</div>';return}
  const {bg,o}=satirlar(),ay={};for(const x of o)(ay[x[0].slice(0,7)]??=[]).push(x);const k=Object.keys(ay).sort().reverse();
- ayAc??=new Set(k.slice(0,2)); // bu ay ve önceki ay açık, eskiler dokununca açılır
+ ayAc??=new Set(k.slice(0,1)); // yalnız son ay açık, eskiler dokununca açılır
  $('lk').innerHTML=k.map(m=>`<section><button class="ay" data-ay="${m}" aria-expanded="${ayAc.has(m)}"><span>${AYLAR[m.slice(5)-1]} ${m.slice(0,4)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5L12 15.5L18 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${ay[m].map(([t,q,tat])=>`<div class="lr${t==bg?' bug':''}${tat?' hs':''}"><span>${t.slice(8)}.${t.slice(5,7)}<i>${GUN[new Date(t+'T12:00').getDay()]}</i></span>${(q?[q[0],q[1],q[1]/q[0]]:[0,0,0]).map(n=>`<span>${n?f(n,4):'—'}</span>`).join('')}</div>`).join('')}</section>`).join('')||'<div class="lb0">Kayıt yok</div>'}
 async function liste(){if(!ek&&s!='H')lt=s;ciz();$('lk').scrollTop=0;try{const x=await fetch('gecmis.json',{cache:'no-store'});if(x.ok){G=await x.json();ciz()}}catch(e){}if(!G)$('lk').innerHTML='<div class="lb0">Kur listesi alınamadı</div>'}
 ls.addEventListener('click',e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-ay]');if(b){lt=b.dataset.l;ciz();$('lk').scrollTop=0}
