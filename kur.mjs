@@ -2,7 +2,7 @@
 // MERKEZ: Merkez Bankası'nın bir önceki iş günü 15:30 döviz satış kuru (bugün geçerli olan).
 // 11:00 : Merkez Bankası'nın bugün saat 11:00'de belirlediği kur (alış).
 // HAREM : kur.doviz.com/harem sayfasındaki satış kuru ve satırın saati (sayfa görünmez tarayıcıda açılıp canlı rakam beklenir).
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync } from 'node:fs';
 const TZ = 'Europe/Istanbul';
 const parts = d => Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false }).formatToParts(d).map(p => [p.type, p.value]));
 const now = new Date(), P = parts(now), today = `${P.day}.${P.month}.${P.year}`;
@@ -108,6 +108,33 @@ async function harem() {
 }
 const safe = async (f, e) => { try { return await f(); } catch (x) { console.log('HATA', e, x.message); return { err: e + ' kuru alınamadı', day: today }; } };
 const out = { M: await safe(merkez, 'Merkez Bankası'), A: await safe(onbir, '11:00'), H: await safe(harem, 'Harem'), at: now.toISOString() };
+// KUR LİSTESİ (gecmis.json): bu ay + önceki ay. Her gün bir kez alınır ve saklanır; saklanan gün bir daha sorulmaz.
+// M = o gün 15:30'da açıklanan döviz satış, A = o gün 11:00 alış. null = o gün kur açıklanmadı (tatil).
+async function gecmis() {
+  let g = { M: {}, A: {} }; try { g = JSON.parse(readFileSync('gecmis.json', 'utf8')); } catch (e) { }
+  const iso = d => d.toISOString().slice(0, 10), bugun = `${P.year}-${P.month}-${P.day}`, dk = +P.hour * 60 + +P.minute;
+  const bas = new Date(Date.UTC(+P.year, +P.month - 2, 1, 12)); bas.setUTCDate(bas.getUTCDate() - 12); // ayın ilk gününde geçerli olan kur bir önceki aydan gelir
+  for (const k of ['M', 'A']) for (const t of Object.keys(g[k])) if (t < iso(bas)) delete g[k][t];
+  let hata = 0;
+  for (const d = new Date(bas); iso(d) <= bugun && hata < 3; d.setUTCDate(d.getUTCDate() + 1)) {
+    const t = iso(d), w = d.getUTCDay(); if (w === 0 || w === 6) continue;
+    const [y, m, gg] = t.split('-');
+    for (const k of ['M', 'A']) {
+      if (k in g && t in g[k]) continue;
+      if (t === bugun && dk < (k === 'M' ? 930 : 660)) continue;
+      const r = await get(k === 'M' ? `https://www.tcmb.gov.tr/kurlar/${y}${m}/${gg}${m}${y}.xml` : `https://www.tcmb.gov.tr/reeskontkur/${y}${m}/${gg}${m}${y}-1100.xml`);
+      if (r.status === 404) { if (t < bugun) g[k][t] = null; continue; }
+      let v = null;
+      if (k === 'M') v = parseM(r.text);
+      else { const sel = c => { const x = (r.text || '').match(new RegExp(`<doviz_cinsi>\\s*${c}\\s*</doviz_cinsi>[\\s\\S]*?<alis>\\s*([\\d.,]+)\\s*</alis>`)); return x ? num(x[1]) : 0; }; const U = sel('USD'), E = sel('EUR'); if (U && E) v = { USD: U, EUR: E }; }
+      if (v) g[k][t] = [v.USD, v.EUR]; else hata++; // okunamadı: sonraki çalışmada yeniden denenir
+    }
+  }
+  for (const k of ['M', 'A']) g[k] = Object.fromEntries(Object.entries(g[k]).sort());
+  const j = JSON.stringify(g).replace(/("\d{4}-)/g, '\n$1'); writeFileSync('gecmis.json', j); writeFileSync('site/gecmis.json', j);
+  console.log('LİSTE', Object.keys(g.M).length, Object.keys(g.A).length, 'hata', hata);
+}
+try { await gecmis(); } catch (e) { console.log('LİSTE HATA', e.message); try { writeFileSync('site/gecmis.json', readFileSync('gecmis.json')); } catch (x) { } }
 if (tarayici) await tarayici.close();
 console.log(JSON.stringify(out, null, 1));
 writeFileSync('site/kur.json', JSON.stringify(out));

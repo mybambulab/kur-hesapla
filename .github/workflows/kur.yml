@@ -17,7 +17,7 @@ concurrency:
 jobs:
   kur:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     environment:
       name: github-pages
       url: ${{ steps.yayin.outputs.page_url }}
@@ -34,6 +34,17 @@ jobs:
           path: site
       - id: yayin
         uses: actions/deploy-pages@v4
+      # Kur listesi: yeni gün eklendiyse saklanır
+      - name: Kur listesini sakla
+        if: always()
+        run: |
+          [ -f gecmis.json ] || exit 0
+          git config user.name "kur-hesapla"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gecmis.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Kur listesi"
+          git pull --rebase -q origin main && git push
       # Günde bir kez küçük bir kayıt: GitHub, hareketsiz depolarda zamanlanmış çalışmayı 60 gün sonra durdurur.
       - name: Günlük kayıt
         if: github.event.schedule == '5 21 * * *'
@@ -43,4 +54,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add gunluk-kur.json
           git commit -m "Günlük kur" || exit 0
+          git pull --rebase -q origin main
           git push
