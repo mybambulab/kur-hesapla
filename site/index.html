@@ -38,6 +38,10 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
 .ktog{width:calc(var(--f) * 1.75);height:calc(var(--f) * 1.75);border-radius:50%;border:0;flex:none;display:grid;place-items:center;color:#fff;font-size:calc(var(--f) * .9);font-weight:800;line-height:1;cursor:pointer}
 .ktog.on{background:var(--usd)}
 .ktog.off{background:rgba(224,54,46,.42)}
+.field{flex:1;display:flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.field input{flex:1;width:100%;border:0;background:transparent;height:calc(var(--r) - 12px);padding:0;text-align:right;font:700 var(--f) system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.field .suf{color:var(--mut);font-weight:800;min-width:12px;text-align:center}
+.del{flex:none;width:calc(var(--f) * 1.6);height:calc(var(--f) * 1.6);border-radius:50%;border:0;background:rgba(224,54,46,.40);color:#fff;font-weight:800;font-size:calc(var(--f) * .85);line-height:1;cursor:pointer}
 </style></head><body>
 <div class="win">
  <div class="top"><div class="ic">$</div><h1>Kur hesapla<small id="tarih"></small></h1></div>
@@ -45,9 +49,9 @@ input{flex:1;width:100%;height:calc(var(--r) - 10px);border:1px solid var(--line
   <div class="seg" role="group" aria-label="Kur seçimi"><button data-k="M" class="on">MERKEZ</button><button data-k="A">11:00</button><button data-k="H">HAREM</button></div>
   <div><h2>Kur bilgisi</h2><div class="box" id="kur"></div></div>
   <div><h2>Tutar (elle girilir)</h2><div class="box">
-   <div class="row"><div class="cur"><span class="dot" style="background:var(--tl)">₺</span>TL</div><input id="aTL" inputmode="decimal" enterkeyhint="next" placeholder="0,00" autocomplete="off"></div>
-   <div class="row"><div class="cur"><span class="dot" style="background:var(--usd)">$</span>USD</div><input id="aUSD" inputmode="decimal" enterkeyhint="next" placeholder="0,00" autocomplete="off"></div>
-   <div class="row"><div class="cur"><span class="dot" style="background:var(--eur)">€</span>EURO</div><input id="aEUR" inputmode="decimal" enterkeyhint="done" placeholder="0,00" autocomplete="off"></div>
+   <div class="row"><div class="cur"><span class="dot" style="background:var(--tl)">₺</span>TL</div><div class="field"><input id="aTL" inputmode="decimal" enterkeyhint="next" placeholder="0,00" autocomplete="off"><span class="suf">₺</span></div><button class="del" data-del="TL" aria-label="Sil">×</button></div>
+   <div class="row"><div class="cur"><span class="dot" style="background:var(--usd)">$</span>USD</div><div class="field"><input id="aUSD" inputmode="decimal" enterkeyhint="next" placeholder="0,00" autocomplete="off"><span class="suf">$</span></div><button class="del" data-del="USD" aria-label="Sil">×</button></div>
+   <div class="row"><div class="cur"><span class="dot" style="background:var(--eur)">€</span>EURO</div><div class="field"><input id="aEUR" inputmode="decimal" enterkeyhint="done" placeholder="0,00" autocomplete="off"><span class="suf">€</span></div><button class="del" data-del="EUR" aria-label="Sil">×</button></div>
   </div></div>
   <div><h2>Karşılıklar</h2><div class="box" id="kar"></div></div>
   <button class="cp" id="cp">KOPYALA</button>
@@ -71,7 +75,7 @@ function draw(){
  document.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k==s));
  $('kur').innerHTML=[['usd','$','USD',k.USD],['eur','€','EURO',k.EUR],['par','€/$','EURO/USD',ok?k.EUR/k.USD:0]].map(r=>`<div class="row"><div class="cur">${dot(r[0],r[1])}${r[2]}</div><div class="v${ok?'':' m'}">${ok?f(r[3],4):'—'}</div></div>`).join(''); // ekranda hep üçü; filtre yalnızca kopya resminde
  const tt=ok?p($('aTL').value)+p($('aUSD').value)*k.USD+p($('aEUR').value)*k.EUR:0;
- $('kar').innerHTML=[['tl','₺','TL KARŞILIĞI',tt,'₺'],['usd','$','USD KARŞILIĞI',ok?tt/k.USD:0,'$'],['eur','€','EURO KARŞILIĞI',ok?tt/k.EUR:0,'€']].map(x=>`<div class="row"><button class="ktog ${karSel[x[0]]?'on':'off'}" data-ks="${x[0]}" aria-label="Kopyaya kat / çıkar">${karSel[x[0]]?'✓':'×'}</button><div class="cur w">${dot(x[0],x[1])}${x[2]}</div><div class="v${tt?'':' m'}">${f(x[3])} ${x[4]}</div></div>`).join('');
+ $('kar').innerHTML=[['tl','₺','TL KARŞILIĞI',tt,'₺'],['usd','$','USD KARŞILIĞI',ok?tt/k.USD:0,'$'],['eur','€','EURO KARŞILIĞI',ok?tt/k.EUR:0,'€']].map(x=>`<div class="row"><div class="cur w">${dot(x[0],x[1])}${x[2]}</div><div class="v${tt?'':' m'}">${f(x[3])} ${x[4]}</div><button class="ktog ${karSel[x[0]]?'on':'off'}" data-ks="${x[0]}" aria-label="Kopyaya kat / çıkar">${karSel[x[0]]?'✓':'×'}</button></div>`).join('');
 }
 // Düğmeye basınca kur bir kez alınır; HAREM her basışta yeniden alınır. Alınamazsa eski kurla hesap yapılmaz.
 async function al(k){
@@ -88,7 +92,10 @@ async function al(k){
 }
 const sec=k=>{s=k;draw();if(k=='H'||!K[k]?.USD)al(k)};
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>sec(b.dataset.k));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ks]');if(b){karSel[b.dataset.ks]=karSel[b.dataset.ks]?0:1;draw();}}); // Karşılıklar tik düğmesi: yeşil ✓ ↔ kırmızı ×
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-del]');if(d){$('a'+d.dataset.del).value='';draw();return;} // Tutar × : satırı temizle
+ const b=e.target.closest('[data-ks]');if(b){karSel[b.dataset.ks]=karSel[b.dataset.ks]?0:1;draw();} // Karşılıklar tik: yeşil ✓ ↔ kırmızı ×
+});
 // elle girilen tutar yazarken binlik ayraçla gösterilir (2.500 / 12.345,50); nokta tuşu kuruş virgülü sayılır
 function fmtIn(el,typed){
  let v=el.value,pos=el.selectionStart??v.length;
@@ -106,9 +113,15 @@ function resim(){
  const k=K[s]||{};if(!k.USD)return '';
  const am={TL:$('aTL').value,USD:$('aUSD').value,EUR:$('aEUR').value},t=p(am.TL)+p(am.USD)*k.USD+p(am.EUR)*k.EUR;
  const W=600,P=22,RH=46,sc=2;
- const eU=p(am.USD)>0,eE=p(am.EUR)>0,fb=eU||eE; // kopya resmi de ekranla aynı: girilen döviz ne ise Kur bilgisi onu gösterir; ikisi varsa EURO/USD de
- const kurR=[['#1a9b4b','$','USD',f(k.USD,4)],['#d6332e','€','EURO',f(k.EUR,4)],['#e0a800','€/$','EURO/USD',f(k.EUR/k.USD,4)]].filter(r=>!fb||(r[2]==='USD'?eU:r[2]==='EURO'?eE:eU&&eE));
- const amR=[['#1f6fe0','₺','TL',am.TL],['#1a9b4b','$','USD',am.USD],['#d6332e','€','EURO',am.EUR]].filter(r=>p(r[3]));
+ // Kur bilgisi = elle girilen değerleri tikli karşılıklara çevirmek için KULLANILAN kurlar.
+ // girilen X → tikli karşılık Y:  {TL,USD}=USD kuru · {TL,EURO}=EURO kuru · {USD,EURO}=parite · X==Y kur yok.
+ const ent={TL:p(am.TL)>0,USD:p(am.USD)>0,EUR:p(am.EUR)>0}, tick={TL:!!karSel.tl,USD:!!karSel.usd,EUR:!!karSel.eur};
+ let nU=false,nE=false,nP=false;
+ for(const X of ['TL','USD','EUR']){if(!ent[X])continue;for(const Y of ['TL','USD','EUR']){if(!tick[Y]||X===Y)continue;const h=o=>X===o||Y===o;
+  if(h('TL')&&h('USD'))nU=true;else if(h('TL')&&h('EUR'))nE=true;else if(h('USD')&&h('EUR'))nP=true;}}
+ const kurR=[['#1a9b4b','$','USD',f(k.USD,4)],['#d6332e','€','EURO',f(k.EUR,4)],['#e0a800','€/$','EURO/USD',f(k.EUR/k.USD,4)]].filter(r=>r[2]==='USD'?nU:r[2]==='EURO'?nE:nP);
+ const SG={TL:'₺',USD:'$',EUR:'€'}, fin=n=>(n||0).toLocaleString('tr-TR',{maximumFractionDigits:2});
+ const amR=[['#1f6fe0','₺','TL','TL'],['#1a9b4b','$','USD','USD'],['#d6332e','€','EURO','EUR']].filter(r=>p(am[r[3]])>0).map(r=>[r[0],r[1],r[2],fin(p(am[r[3]]))+' '+SG[r[3]]]);
  const karR=[['#1f6fe0','₺','TL KARŞILIĞI',f(t)+' ₺','tl'],['#1a9b4b','$','USD KARŞILIĞI',f(t/k.USD)+' $','usd'],['#d6332e','€','EURO KARŞILIĞI',f(t/k.EUR)+' €','eur']].filter(r=>karSel[r[4]]); // yalnız tikli (yeşil) satırlar kopyaya girer
  const H=P+64+18+26+kurR.length*RH+18+(amR.length?26+amR.length*RH+18:0)+(karR.length?26+karR.length*RH:0)+P;
  const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);
