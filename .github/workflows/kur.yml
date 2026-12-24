@@ -6,6 +6,7 @@ on:
   schedule:
     - cron: '*/10 5-17 * * 1-6'   # Türkiye saatiyle 08:00-20:59, Pazartesi-Cumartesi, 10 dakikada bir (Harem)
     - cron: '5 21 * * *'          # Türkiye saatiyle 00:05: yeni günün MERKEZ kuru
+    - cron: '35 21-23,0-4 * * *'  # gece saatte bir: Merkez Bankası'na bağlanılamadıysa yeniden dener
 permissions:
   contents: write
   pages: write

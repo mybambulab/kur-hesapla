@@ -78,6 +78,7 @@ async function al(k){
  if(!r&&TASLAK)r=ORNEK[k];
  const ad={M:'Merkez Bankası',A:'11:00',H:'Harem'}[k];
  const bugun=dmy(new Date());
+ if(r&&k=='M'&&r.day!==bugun&&r.next&&r.next.USD&&r.next.day===bugun)r=r.next; // dün akşam saklanan yarının kuru
  if(r&&r.USD&&k!='H'&&r.day!==bugun)r={err:k=='A'?(new Date().getHours()<11?'11:00 kuru henüz açıklanmadı':'11:00 kuru alınamadı'):'Merkez Bankası kuru alınamadı'};
  K[k]=r&&r.USD&&r.EUR?r:{err:(r&&r.err)||ad+' kuru alınamadı'};
  if(s==k)draw();
