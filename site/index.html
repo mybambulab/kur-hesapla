@@ -301,9 +301,8 @@ async function liste(){if(!ek&&s!='H')lt=s;ciz();$('lk').scrollTop=0;try{const x
 let fs1='',fs2='',fyil=0,fay=0,fgor='ay';
 const iki=n=>String(n).padStart(2,'0'),aySon=(y,m)=>{const b=bugunI(),t=`${y}-${iki(m)}-${new Date(y,m,0).getDate()}`;return t>b?b:t},gunAd=t=>GUN[new Date(t+'T12:00').getDay()],ayFil=v=>v&&v[0].endsWith('-01')&&v[0].slice(0,7)==v[1].slice(0,7)&&v[1]==aySon(+v[0].slice(0,4),+v[0].slice(5,7));
 function fciz(){const b=bugunI(),y0=+ILK.slice(0,4),y1=+b.slice(0,4),tk=fgor=='gun';
- $('fbs').disabled=!tk;$('fbs').innerHTML=tk?`${AYLAR[fay-1]} ${fyil}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5L12 15.5L18 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'Ay seç · '+fyil;
+ $('fbs').disabled=!tk;$('fbs').innerHTML=tk?`${AYLAR[fay-1]} ${fyil}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5L12 15.5L18 9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:fyil;
  const im=tk?fyil*12+fay-1:fyil,i0=tk?y0*12+(+ILK.slice(5,7))-1:y0,i1=tk?y1*12+(+b.slice(5,7))-1:y1;$('fo1').disabled=im<=i0;$('fo2').disabled=im>=i1;
- $('fo1').style.visibility=$('fo2').style.visibility=!tk&&y0==y1?'hidden':'';
  if(!tk){$('fic').innerHTML='<div class="fm">'+AYLAR.map((a,i)=>{const q=`${fyil}-${iki(i+1)}-01`;return `<button data-m="${i+1}"${q>b||q<ILK?' disabled':''} class="${fay==i+1?'on':''}" aria-label="${a}">${a.slice(0,3)}</button>`}).join('')+'</div>'}
  else{let h=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(x=>`<i>${x}</i>`).join('')+'<i></i>'.repeat((new Date(fyil,fay-1,1).getDay()+6)%7);const n=new Date(fyil,fay,0).getDate();
   for(let d=1;d<=n;d++){const t=`${fyil}-${iki(fay)}-${iki(d)}`,tat=new Date(t+'T12:00').getDay()%6==0||(G&&G.M[t]===null&&G.A[t]===null),se=t==fs1||t==fs2,c=[tat&&'hs',t==b&&'bg',fs2&&t>fs1&&t<fs2&&'ar',fs2&&t==fs1&&'uc1',fs2&&t==fs2&&'uc2',se&&'se'].filter(Boolean).join(' ');
