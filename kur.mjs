@@ -108,15 +108,14 @@ async function harem() {
 }
 const safe = async (f, e) => { try { return await f(); } catch (x) { console.log('HATA', e, x.message); return { err: e + ' kuru alınamadı', day: today }; } };
 const out = { M: await safe(merkez, 'Merkez Bankası'), A: await safe(onbir, '11:00'), H: await safe(harem, 'Harem'), at: now.toISOString() };
-// KUR LİSTESİ (gecmis.json): bu ay + önceki ay. Her gün bir kez alınır ve saklanır; saklanan gün bir daha sorulmaz.
+// KUR LİSTESİ (gecmis.json): 01.01.2026'dan bugüne. Her gün bir kez alınır ve saklanır; saklanan gün bir daha sorulmaz.
 // M = o gün 15:30'da açıklanan döviz satış, A = o gün 11:00 alış. null = o gün kur açıklanmadı (tatil).
 async function gecmis() {
   let g = { M: {}, A: {} }; try { g = JSON.parse(readFileSync('gecmis.json', 'utf8')); } catch (e) { }
   const iso = d => d.toISOString().slice(0, 10), bugun = `${P.year}-${P.month}-${P.day}`, dk = +P.hour * 60 + +P.minute;
-  const bas = new Date(Date.UTC(+P.year, +P.month - 2, 1, 12)); bas.setUTCDate(bas.getUTCDate() - 12); // ayın ilk gününde geçerli olan kur bir önceki aydan gelir
-  for (const k of ['M', 'A']) for (const t of Object.keys(g[k])) if (t < iso(bas)) delete g[k][t];
+  const bas = new Date(Date.UTC(2025, 11, 22, 12)), bitis = Date.now() + 6 * 60000; // yılın ilk gününde geçerli kur Aralık 2025'ten gelir; uzun sürerse kalanı sonraki çalışmada alınır
   let hata = 0;
-  for (const d = new Date(bas); iso(d) <= bugun && hata < 3; d.setUTCDate(d.getUTCDate() + 1)) {
+  for (const d = new Date(bas); iso(d) <= bugun && hata < 3 && Date.now() < bitis; d.setUTCDate(d.getUTCDate() + 1)) {
     const t = iso(d), w = d.getUTCDay(); if (w === 0 || w === 6) continue;
     const [y, m, gg] = t.split('-');
     for (const k of ['M', 'A']) {
